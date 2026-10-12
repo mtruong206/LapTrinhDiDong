@@ -12,140 +12,121 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData.light(),
-      home: const CalculatorScreen(),
+      home: const GradeScreen(),
     );
   }
 }
 
-class CalculatorScreen extends StatefulWidget {
-  const CalculatorScreen({super.key});
+class GradeScreen extends StatelessWidget {
+  const GradeScreen({super.key});
 
-  @override
-  State<CalculatorScreen> createState() => _CalculatorScreenState();
-}
+  // Hàm trả về xếp loại
+  String getRank(double score) {
+    if (score < 0 || score > 10) return 'Không hợp lệ';
+    if (score >= 8.0) return 'Giỏi';
+    if (score >= 6.5) return 'Khá';
+    if (score >= 5.0) return 'Trung bình';
+    return 'Yếu';
+  }
 
-class _CalculatorScreenState extends State<CalculatorScreen> {
-  final TextEditingController num1Controller = TextEditingController();
-  final TextEditingController num2Controller = TextEditingController();
-  String selectedOperator = '+';
-  String resultText = '';
+  // Hàm trả về màu nền nhãn
+  Color getBgColor(double score) {
+    if (score < 0 || score > 10) return Colors.grey[200]!;
+    if (score >= 8.0) return Colors.green[50]!;
+    if (score >= 6.5) return Colors.blue[50]!;
+    if (score >= 5.0) return Colors.orange[50]!;
+    return Colors.red[50]!;
+  }
 
-  void calculate() {
-    double? n1 = double.tryParse(num1Controller.text);
-    double? n2 = double.tryParse(num2Controller.text);
-
-    if (n1 == null || n2 == null) {
-      setState(() {
-        resultText = '';
-      });
-      return;
-    }
-
-    double res = 0;
-    if (selectedOperator == '+') res = n1 + n2;
-    if (selectedOperator == '-') res = n1 - n2;
-    if (selectedOperator == '*') res = n1 * n2;
-    if (selectedOperator == '/') {
-      if (n2 == 0) {
-        setState(() {
-          resultText = 'Không thể chia cho 0';
-        });
-        return;
-      }
-      res = n1 / n2;
-    }
-
-    setState(() {
-      resultText = res % 1 == 0 ? res.toInt().toString() : res.toStringAsFixed(2);
-    });
+  // Hàm trả về màu chữ nhãn
+  Color getTextColor(double score) {
+    if (score < 0 || score > 10) return Colors.grey[700]!;
+    if (score >= 8.0) return Colors.green[700]!;
+    if (score >= 6.5) return Colors.blue[700]!;
+    if (score >= 5.0) return Colors.orange[800]!;
+    return Colors.red[700]!;
   }
 
   @override
   Widget build(BuildContext context) {
+    double mainScore = 8.5;
+    List<double> testScores = [9, 7, 5.5, 3, 11];
+
     return Scaffold(
+      backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
-        title: const Text('Number', style: TextStyle(color: Colors.white)),
+        title: const Text('Xếp loại học lực', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF1E3A8A),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Thực hành 03', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            // Ô hiển thị điểm trung bình chính (8.5)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                children: [
+                  const Text('Điểm trung bình', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  Text('$mainScore', style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: getBgColor(mainScore),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Text(
+                        getRank(mainScore),
+                        style: TextStyle(color: getTextColor(mainScore), fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 20),
 
-            // Ô nhập số thứ nhất
-            TextField(
-              controller: num1Controller,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              ),
-              onChanged: (_) => calculate(),
-            ),
-            const SizedBox(height: 16),
+            const Text('KIỂM TRA THÊM', style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
 
-            // Hàng 4 nút chọn phép toán
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildOpButton('+', Colors.redAccent),
-                _buildOpButton('-', Colors.amber[700]!),
-                _buildOpButton('*', Colors.indigoAccent),
-                _buildOpButton('/', Colors.black87),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Ô nhập số thứ hai
-            TextField(
-              controller: num2Controller,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            // Danh sách các điểm kiểm tra thêm
+            for (var score in testScores)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Điểm ${score % 1 == 0 ? score.toInt() : score}', style: const TextStyle(fontWeight: FontWeight.w500)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: getBgColor(score),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        getRank(score),
+                        style: TextStyle(color: getTextColor(score), fontWeight: FontWeight.bold, fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              onChanged: (_) => calculate(),
-            ),
-            const SizedBox(height: 24),
-
-            // Hiển thị kết quả
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Kết quả: $resultText',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOpButton(String op, Color color) {
-    bool isSelected = selectedOperator == op;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedOperator = op;
-        });
-        calculate();
-      },
-      child: Container(
-        width: 55,
-        height: 55,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
-          border: isSelected ? Border.all(color: Colors.black, width: 3) : null,
-        ),
-        child: Center(
-          child: Text(
-            op,
-            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
-          ),
         ),
       ),
     );
