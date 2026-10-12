@@ -1,151 +1,176 @@
 import 'package:flutter/material.dart';
 
+class Student {
+  String name;
+  String? email;
+  String? phone;
+  Student(this.name, this.email, this.phone);
+}
 void main() {
   runApp(const MyApp());
 }
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      // luon dung giao dien trang
       theme: ThemeData.light(),
-      home: const CalculatorScreen(),
+      home: const StudentListScreen(),
     );
   }
 }
 
-class CalculatorScreen extends StatefulWidget {
-  const CalculatorScreen({super.key});
-
-  @override
-  State<CalculatorScreen> createState() => _CalculatorScreenState();
-}
-
-class _CalculatorScreenState extends State<CalculatorScreen> {
-  final TextEditingController num1Controller = TextEditingController();
-  final TextEditingController num2Controller = TextEditingController();
-  String selectedOperator = '+';
-  String resultText = '';
-
-  void calculate() {
-    double? n1 = double.tryParse(num1Controller.text);
-    double? n2 = double.tryParse(num2Controller.text);
-
-    if (n1 == null || n2 == null) {
-      setState(() {
-        resultText = '';
-      });
-      return;
-    }
-
-    double res = 0;
-    if (selectedOperator == '+') res = n1 + n2;
-    if (selectedOperator == '-') res = n1 - n2;
-    if (selectedOperator == '*') res = n1 * n2;
-    if (selectedOperator == '/') {
-      if (n2 == 0) {
-        setState(() {
-          resultText = 'Không thể chia cho 0';
-        });
-        return;
-      }
-      res = n1 / n2;
-    }
-
-    setState(() {
-      resultText = res % 1 == 0 ? res.toInt().toString() : res.toStringAsFixed(2);
-    });
-  }
+class StudentListScreen extends StatelessWidget {
+  const StudentListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // tao list
+    List<Student> students = [
+      Student ('Nguyễn Minh Trường ', 'truongnm0307@ut.edu.vn', '0858031202'),
+      Student ('Nguyễn Văn Nguyên', null,'0368302934'),
+      Student ('Nguyễn Thiên Ân', 'an123@ut.edu.vn',null),
+      Student ('Nguyễn Hoàng Thương',null, null),
+      Student ( ' Võ Thành Trung','trung333@ut.edu.vn', '0987654398'),
+    ];
+
+    // dung for de xem ai thieu email
+    int missingEmailCount = 0;
+    for (int i = 0; i < students.length; i++) {
+      if (students[i].email == null) {
+        missingEmailCount++;
+      }
+    }
+
     return Scaffold(
+      backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
-        title: const Text('Number', style: TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFF1E3A8A),
+        title: const Text(
+          'Danh sách sinh viên',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: const Color(0xFF1E3A8A), // Màu xanh navy
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
+      body: Container(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const Text('Thực hành 03', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 20),
+            Expanded(
+              child: ListView(
+                children: [
+                  // dung for de tao ten sv
+                  for (var student in students)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 12.0),
+                      padding: const EdgeInsets.all(14.0),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // ten sv
+                          Text(
+                            student.name,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15.0,
+                            ),
+                          ),
+                          const SizedBox(height: 6.0),
 
-            // Ô nhập số thứ nhất
-            TextField(
-              controller: num1Controller,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          // email
+                          Row(
+                            children: [
+                              const Text(
+                                'Email: ',
+                                style: TextStyle(color: Colors.grey, fontSize: 13.0),
+                              ),
+                              // dung ?? de xu ly null
+                              Text(
+                                student.email ?? 'Chưa cập nhật',
+                                style: TextStyle(
+                                  fontSize: 13.0,
+                                  color: student.email == null ? Colors.redAccent : Colors.grey[700],
+                                  fontStyle: student.email == null ? FontStyle.italic : FontStyle.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4.0),
+
+                          //  SĐT
+                          Row(
+                            children: [
+                              const Text(
+                                'SĐT: ',
+                                style: TextStyle(color: Colors.grey, fontSize: 13.0),
+                              ),
+                              Text(
+                                student.phone ?? 'Chưa cập nhật',
+                                style: TextStyle(
+                                  fontSize: 13.0,
+                                  color: student.phone == null ? Colors.redAccent : Colors.grey[700],
+                                  fontStyle: student.phone == null ? FontStyle.italic : FontStyle.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-              onChanged: (_) => calculate(),
             ),
-            const SizedBox(height: 16),
 
-            // Hàng 4 nút chọn phép toán
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildOpButton('+', Colors.redAccent),
-                _buildOpButton('-', Colors.amber[700]!),
-                _buildOpButton('*', Colors.indigoAccent),
-                _buildOpButton('/', Colors.black87),
-              ],
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8.0),
 
-            // Ô nhập số thứ hai
-            TextField(
-              controller: num2Controller,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            // hien thi thong tin tong ket
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(20.0),
               ),
-              onChanged: (_) => calculate(),
-            ),
-            const SizedBox(height: 24),
-
-            // Hiển thị kết quả
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Kết quả: $resultText',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Tổng: ${students.length} sinh viên',
+                    style: const TextStyle(
+                      color: Colors.black87,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20.0,
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      const Text(
+                        'Thiếu email: ',
+                        style: TextStyle(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20.0,
+                        ),
+                      ),
+                      Text(
+                        '$missingEmailCount',
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20.0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOpButton(String op, Color color) {
-    bool isSelected = selectedOperator == op;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedOperator = op;
-        });
-        calculate();
-      },
-      child: Container(
-        width: 55,
-        height: 55,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
-          border: isSelected ? Border.all(color: Colors.black, width: 3) : null,
-        ),
-        child: Center(
-          child: Text(
-            op,
-            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
-          ),
         ),
       ),
     );
